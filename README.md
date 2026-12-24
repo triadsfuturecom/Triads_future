@@ -60,4 +60,17 @@ Copy `.env.example` to `.env.local` for local testing and configure the same key
 - `src/mock/` — Structured static content datasets (projects, articles, solutions, testimonials, FAQs, settings).
 - `src/hooks/` & `src/providers/` — Scroll-scrubbed motion hooks, Lenis, preloader context, and root providers.
 - `public/` — Organized brand logos, team portraits, project visuals/videos, and insight imagery.
-- `tests/` — Automated unit, security, SEO, cookie consent, and route tests.
+- `tests/` — Automated unit, security, SEO, cookie consent, and route tests (`8` suites / `49` passing tests).
+
+## Technical Documentation & Handover Package
+
+Start at [docs/DOCUMENTATION_INDEX.md](./docs/DOCUMENTATION_INDEX.md) for the complete index, or open any of the six standalone technical PDFs directly:
+
+1. [System Architecture & Technical Design](./docs/technical/01_SYSTEM_ARCHITECTURE.pdf)
+2. [Complete Codebase Documentation](./docs/technical/02_COMPLETE_CODEBASE_DOCUMENTATION.pdf)
+3. [Complete Pages & Route Documentation](./docs/technical/03_PAGES_AND_ROUTES_DOCUMENTATION.pdf)
+4. [Libraries, Animations & UI Implementation](./docs/technical/04_LIBRARIES_ANIMATIONS_AND_UI.pdf)
+5. [Security Architecture & Implementation](./docs/technical/05_SECURITY_ARCHITECTURE.pdf)
+6. [Complete Functionality & Function Reference](./docs/technical/06_FUNCTIONALITY_AND_FUNCTION_REFERENCE.pdf)
+
+Markdown companions: [Architecture](./docs/ARCHITECTURE.md) · [Routes](./docs/ROUTES.md) · [Security](./docs/SECURITY.md) · [Requirements](./docs/REQUIREMENTS.md) · [Code Guide](./docs/CODE_GUIDE.md)

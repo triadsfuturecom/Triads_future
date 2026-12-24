@@ -1,5 +1,7 @@
 # Security Architecture & Current Status
 
+> For the full threat model, CSP directive matrix, and 3 security flow diagrams, see [05_SECURITY_ARCHITECTURE.pdf](./technical/05_SECURITY_ARCHITECTURE.pdf) and the [Documentation Index](./DOCUMENTATION_INDEX.md).
+
 Summary of security controls implemented in the Triads Future codebase.
 
 ## Implemented Controls
