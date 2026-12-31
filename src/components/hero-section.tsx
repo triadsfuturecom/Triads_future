@@ -73,8 +73,8 @@ export const HeroSection: React.FC = () => {
   const allowShakeScatter =
     shakeContextEligible &&
     (!needsIosPrompt || iosPermissionDecision === "granted");
-  // Enable particle engine on desktop/tablet hover AND mobile shake-capable touch devices.
-  const particleActive = !reducedMotion && (allowCursorRepel || allowShakeScatter);
+  // Enable particle engine immediately on desktop/tablet hover AND mobile shake-capable touch devices.
+  const particleActive = !reducedMotion && (allowCursorRepel || shakeContextEligible);
   // Keep DOM word synced with particle morphs whenever active; otherwise pin "Growth." on mobile.
   const renderedWord = particleActive
     ? displayedWord
@@ -87,8 +87,6 @@ export const HeroSection: React.FC = () => {
     particleActiveRef.current = particleActive;
     reducedMotionRef.current = reducedMotion;
   }, [particleActive, reducedMotion]);
-  const showShakeEnableControl =
-    shakeContextEligible && needsIosPrompt && iosPermissionDecision === "pending";
   const showSupporting = reducedMotion || !particleActive || heroSettled;
 
   const handleAssemblyComplete = React.useCallback(() => {
@@ -104,25 +102,55 @@ export const HeroSection: React.FC = () => {
     return () => window.clearTimeout(t);
   }, [heroReady, particleActive, heroSettled]);
 
-  const handleEnableShake = React.useCallback(async () => {
-    if (typeof window === "undefined") return;
+  // On iOS Safari 13+, OS rules require DeviceMotionEvent.requestPermission() inside a user gesture.
+  // Request it silently on the user's first interaction without rendering any prompt button.
+  React.useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      !shakeContextEligible ||
+      !needsIosPrompt ||
+      iosPermissionDecision !== "pending"
+    ) {
+      return;
+    }
+
     type DeviceMotionPermissionConstructor = typeof DeviceMotionEvent & {
       requestPermission?: () => Promise<"granted" | "denied">;
     };
-    const dm = window.DeviceMotionEvent as
-      | DeviceMotionPermissionConstructor
-      | undefined;
-    if (!dm || typeof dm.requestPermission !== "function") {
-      setIosPermissionDecision("granted");
-      return;
-    }
-    try {
-      const result = await dm.requestPermission();
-      setIosPermissionDecision(result === "granted" ? "granted" : "denied");
-    } catch {
-      setIosPermissionDecision("denied");
-    }
-  }, []);
+
+    let attempted = false;
+    const cleanup = () => {
+      window.removeEventListener("touchend", requestOnGesture);
+      window.removeEventListener("click", requestOnGesture);
+    };
+
+    const requestOnGesture = () => {
+      if (attempted) return;
+      attempted = true;
+      cleanup();
+
+      const dm = window.DeviceMotionEvent as
+        | DeviceMotionPermissionConstructor
+        | undefined;
+      if (!dm || typeof dm.requestPermission !== "function") {
+        setIosPermissionDecision("granted");
+        return;
+      }
+
+      dm.requestPermission()
+        .then((result) => {
+          setIosPermissionDecision(result === "granted" ? "granted" : "denied");
+        })
+        .catch(() => {
+          setIosPermissionDecision("denied");
+        });
+    };
+
+    window.addEventListener("touchend", requestOnGesture, { passive: true });
+    window.addEventListener("click", requestOnGesture, { passive: true });
+
+    return cleanup;
+  }, [shakeContextEligible, needsIosPrompt, iosPermissionDecision]);
 
   const handleParticleWordChange = React.useCallback((nextWord: string) => {
     const idx = ROTATING_WORDS.indexOf(nextWord);
@@ -622,20 +650,6 @@ export const HeroSection: React.FC = () => {
           </div>
         </div>
       </Container>
-
-      {/* Low-profile optional shake prompt pinned cleanly outside the centered hero lockup */}
-      {showShakeEnableControl && (
-        <button
-          type="button"
-          onClick={handleEnableShake}
-          className={cn(
-            "tf-hero-stage-item absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-10 text-[11px] font-medium tracking-wide text-[#a1a1aa]/80 hover:text-[#00B7FF] underline underline-offset-4 transition-all duration-500 cursor-pointer whitespace-nowrap",
-            showSupporting ? "opacity-100 delay-300" : "opacity-0 pointer-events-none"
-          )}
-        >
-          Enable shake interaction
-        </button>
-      )}
     </section>
   );
 };
